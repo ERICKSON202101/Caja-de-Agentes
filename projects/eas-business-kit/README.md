@@ -31,10 +31,11 @@ También puede servirse esta carpeta con cualquier servidor estático local.
 
 1. Abrir la página en escritorio y móvil.
 2. Cambiar el idioma y comprobar textos y etiquetas.
-3. Intentar guardar con el nombre vacío: debe aparecer un error y no guardar.
-4. Intentar guardar sin categoría: debe aparecer un aviso y no guardar.
+3. Intentar guardar con el nombre vacío: debe aparecer un error asociado al campo y el foco debe volver al nombre.
+4. Intentar guardar sin categoría: debe aparecer un error asociado a la lista y el foco debe volver a ella.
 5. Guardar un perfil válido y recargar: nombre y categoría deben mantenerse.
 6. Cambiar de idioma y guardar: los mensajes deben aparecer en el idioma seleccionado.
+7. Usar un lector de pantalla o inspeccionar el árbol de accesibilidad: cada campo debe anunciar su mensaje mediante `aria-describedby`.
 
 ## Dependencias y licencias
 
