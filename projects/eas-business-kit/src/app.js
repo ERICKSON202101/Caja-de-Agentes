@@ -45,6 +45,7 @@ const businessForm = document.querySelector("#business-form");
 const nameInput = document.querySelector("#business-name");
 const typeSelect = document.querySelector("#business-type");
 const nameError = document.querySelector("#name-error");
+const typeError = document.querySelector("#type-error");
 const saveStatus = document.querySelector("#save-status");
 
 function currentLanguage() {
@@ -65,6 +66,7 @@ function applyLanguage(language) {
   languageSelect.value = selected;
   document.querySelector("#language-select").setAttribute("aria-label", translations[selected].languageLabel);
   nameError.textContent = "";
+  typeError.textContent = "";
   saveStatus.textContent = "";
 }
 
@@ -88,6 +90,7 @@ businessForm.addEventListener("submit", (event) => {
   const businessName = nameInput.value.trim();
   const businessType = typeSelect.value;
   nameError.textContent = "";
+  typeError.textContent = "";
   saveStatus.textContent = "";
 
   if (!businessName) {
@@ -96,7 +99,7 @@ businessForm.addEventListener("submit", (event) => {
     return;
   }
   if (!businessType) {
-    saveStatus.textContent = t.typeRequired;
+    typeError.textContent = t.typeRequired;
     typeSelect.focus();
     return;
   }
