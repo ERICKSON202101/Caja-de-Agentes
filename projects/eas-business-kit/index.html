@@ -43,12 +43,12 @@
       <form id="business-form" novalidate>
         <div class="field">
           <label for="business-name" data-i18n="businessNameLabel">Nombre del negocio</label>
-          <input id="business-name" name="businessName" autocomplete="organization" maxlength="80" required data-i18n-placeholder="businessNamePlaceholder" placeholder="Ej. Mi negocio">
+          <input id="business-name" name="businessName" autocomplete="organization" maxlength="80" required aria-describedby="name-error" data-i18n-placeholder="businessNamePlaceholder" placeholder="Ej. Mi negocio">
           <small class="field-error" id="name-error" role="alert"></small>
         </div>
         <div class="field">
           <label for="business-type" data-i18n="businessTypeLabel">Tipo de negocio</label>
-          <select id="business-type" name="businessType" required>
+          <select id="business-type" name="businessType" required aria-describedby="type-error">
             <option value="" data-i18n="chooseType">Selecciona una categoría</option>
             <option value="retail" data-i18n="typeRetail">Comercio / Tienda</option>
             <option value="services" data-i18n="typeServices">Servicios profesionales</option>
@@ -57,6 +57,7 @@
             <option value="beauty" data-i18n="typeBeauty">Belleza y cuidado personal</option>
             <option value="other" data-i18n="typeOther">Otro</option>
           </select>
+          <small class="field-error" id="type-error" role="alert"></small>
         </div>
         <div class="form-actions">
           <button class="primary-button" type="submit" data-i18n="saveBusiness">Guardar configuración</button>
