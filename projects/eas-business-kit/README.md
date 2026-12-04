@@ -27,6 +27,16 @@ También puede servirse esta carpeta con cualquier servidor estático local.
 - Los módulos de administración, ventas, inventario, finanzas y demás áreas aún no están implementados.
 - No se trata todavía de una PWA instalable.
 
+## Pruebas automatizadas sin dependencias
+
+Con Node.js 18 o superior, desde la carpeta `projects/eas-business-kit` ejecuta:
+
+```bash
+node --test tests/*.test.mjs
+```
+
+La suite comprueba estructura HTML, paridad de claves ES/EN, referencias de accesibilidad, selectores DOM, estilos responsive y ausencia de dependencias remotas. Son verificaciones estáticas: no sustituyen las pruebas de interacción en navegador ni las pruebas con tecnologías de asistencia.
+
 ## Verificación manual
 
 1. Abrir la página en escritorio y móvil.
