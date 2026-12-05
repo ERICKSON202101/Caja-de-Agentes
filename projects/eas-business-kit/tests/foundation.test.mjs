@@ -20,7 +20,7 @@ test("every translated HTML key exists in both language dictionaries", () => {
   const dictionaries = [...app.matchAll(/^  (es|en): \{([\s\S]*?)^  \},?/gm)];
   assert.equal(dictionaries.length, 2, "expected Spanish and English dictionaries");
   const keysByLanguage = dictionaries.map(([, , body]) =>
-    new Set([...body.matchAll(/^    (\w+):/gm)].map((match) => match[1]))
+    new Set([...body.matchAll(/(?:^|[,\s])([A-Za-z]\w*):/gm)].map((match) => match[1]))
   );
   const htmlKeys = new Set([...html.matchAll(/data-i18n=["']([^"']+)["']/g)].map((match) => match[1]));
   for (const key of htmlKeys) {
