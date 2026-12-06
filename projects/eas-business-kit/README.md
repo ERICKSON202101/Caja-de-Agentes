@@ -26,6 +26,7 @@ También puede servirse esta carpeta con cualquier servidor estático local.
 - No se garantiza respaldo automático; el usuario puede perder los datos si borra el almacenamiento del navegador.
 - Los módulos de administración, ventas, inventario, finanzas y demás áreas aún no están implementados.
 - No se trata todavía de una PWA instalable.
+- Si el almacenamiento local no puede leerse o contiene JSON inválido, la pantalla informa del problema en el área de estado; no intenta reparar ni sobrescribir esos datos automáticamente.
 
 ## Pruebas automatizadas sin dependencias
 
@@ -45,7 +46,8 @@ La suite comprueba estructura HTML, paridad de claves ES/EN, referencias de acce
 4. Intentar guardar sin categoría: debe aparecer un error asociado a la lista y el foco debe volver a ella.
 5. Guardar un perfil válido y recargar: nombre y categoría deben mantenerse.
 6. Cambiar de idioma y guardar: los mensajes deben aparecer en el idioma seleccionado.
-7. Usar un lector de pantalla o inspeccionar el árbol de accesibilidad: cada campo debe anunciar su mensaje mediante `aria-describedby`.
+7. Para comprobar el error de lectura, introducir JSON inválido en la clave `eas-business-kit:business-profile` desde las herramientas del navegador y recargar; debe anunciarse el mensaje de error sin borrar automáticamente el valor.
+8. Usar un lector de pantalla o inspeccionar el árbol de accesibilidad: cada campo debe anunciar su mensaje mediante `aria-describedby`.
 
 ## Dependencias y licencias
 
