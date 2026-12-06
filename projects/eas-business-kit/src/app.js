@@ -119,5 +119,5 @@ businessForm.addEventListener("submit", (event) => {
 });
 
 document.querySelector("#current-year").textContent = String(new Date().getFullYear());
-loadBusinessProfile();
 applyLanguage("es");
+loadBusinessProfile();
