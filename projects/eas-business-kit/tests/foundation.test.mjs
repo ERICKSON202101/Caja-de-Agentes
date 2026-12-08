@@ -13,9 +13,9 @@ function ids(source) {
 
 test("HTML document declares a supported language and responsive viewport", () => {
   assert.match(html, /<html\s+lang=["'](?:es|en)["']/i);
-  const viewport = html.match(/<meta\\b(?=[^>]*\\bname=["']viewport["'])([^>]*)>/i);
+  const viewport = html.match(/<meta\b(?=[^>]*\bname=["']viewport["'])([^>]*)>/i);
   assert.ok(viewport, "viewport meta tag must exist");
-  assert.match(viewport[1], /\\bcontent=["'][^"']*width=device-width/i);
+  assert.match(viewport[1], /\bcontent=["'][^"']*width=device-width/i);
 });
 
 test("every translated HTML key exists in both language dictionaries", () => {
@@ -60,6 +60,6 @@ test("responsive layout and visible keyboard focus styles are present", () => {
 test("application uses native browser APIs without remote script or stylesheet dependencies", () => {
   assert.doesNotMatch(html, /<script[^>]+src=["']https?:/i);
   assert.doesNotMatch(html, /<link[^>]+href=["']https?:/i);
-  assert.doesNotMatch(css, /@import\\s+(?:url\\()?\\s*["']?https?:/i, "CSS must not import remote stylesheets");
-  assert.doesNotMatch(css, /url\\(\\s*["']?https?:/i, "CSS must not load remote assets");
+  assert.doesNotMatch(css, /@import\s+(?:url\()?\s*["']?https?:/i, "CSS must not import remote stylesheets");
+  assert.doesNotMatch(css, /url\(\s*["']?https?:/i, "CSS must not load remote assets");
 });
