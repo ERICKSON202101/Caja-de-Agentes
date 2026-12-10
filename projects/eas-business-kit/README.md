@@ -39,6 +39,14 @@ También puede servirse esta carpeta con cualquier servidor estático local.
 7. Para comprobar el error de lectura, introducir JSON inválido en la clave `eas-business-kit:business-profile` desde las herramientas del navegador y recargar; debe anunciarse el mensaje de error sin borrar automáticamente el valor.
 8. Usar un lector de pantalla o inspeccionar el árbol de accesibilidad: cada campo debe anunciar su mensaje mediante `aria-describedby`.
 
-## Pruebas automatizadas\n\nCon Node.js 18 o posterior, desde la raíz del repositorio ejecuta:\n\n`node --test projects/eas-business-kit/tests/*.test.mjs`\n\nLa suite comprueba el idioma y viewport, las claves ES/EN usadas por textos y placeholders, referencias de accesibilidad, selectores DOM, estilos responsive y ausencia de recursos remotos. Esta instrucción describe cómo ejecutar las pruebas; no implica que se hayan ejecutado en cada entorno.\n\n## Dependencias y licencias
+## Pruebas automatizadas
+
+Con Node.js 18 o posterior, desde la raíz del repositorio ejecuta:
+
+`node --test projects/eas-business-kit/tests/*.test.mjs`
+
+La suite comprueba el idioma y viewport, las claves ES/EN usadas por textos y placeholders, referencias de accesibilidad, selectores DOM, estilos responsive y ausencia de recursos remotos. Esta instrucción describe cómo ejecutar las pruebas; no implica que se hayan ejecutado en cada entorno.
+
+## Dependencias y licencias
 
 La base utiliza HTML, CSS y JavaScript nativos del navegador, sin dependencias externas. No se han incorporado bibliotecas de terceros.
