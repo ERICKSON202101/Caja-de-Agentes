@@ -66,3 +66,13 @@ test("application uses native browser APIs without remote script or stylesheet d
   assert.doesNotMatch(css, /@import\s+(?:url\()?\s*["']?https?:/i, "CSS must not import remote stylesheets");
   assert.doesNotMatch(css, /url\(\s*["']?https?:/i, "CSS must not load remote assets");
 });
+
+test("Spanish and English dictionaries contain the same complete set of keys", () => {
+  const dictionaries = [...app.matchAll(/^  (es|en): \{([\s\S]*?)^  \},?/gm)];
+  const keysByLanguage = dictionaries.map(([, , body]) =>
+    [...body.matchAll(/(?:^|[,\s])([A-Za-z]\w*):/gm)].map((match) => match[1])
+  );
+  assert.equal(new Set(keysByLanguage[0]).size, keysByLanguage[0].length, "Spanish dictionary must not repeat keys");
+  assert.equal(new Set(keysByLanguage[1]).size, keysByLanguage[1].length, "English dictionary must not repeat keys");
+  assert.deepEqual([...keysByLanguage[0]].sort(), [...keysByLanguage[1]].sort(), "Spanish and English dictionaries must define identical keys");
+});
