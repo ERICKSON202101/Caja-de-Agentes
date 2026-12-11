@@ -50,3 +50,5 @@ La suite comprueba el idioma y viewport, las claves ES/EN usadas por textos y pl
 ## Dependencias y licencias
 
 La base utiliza HTML, CSS y JavaScript nativos del navegador, sin dependencias externas. No se han incorporado bibliotecas de terceros.
+
+La suite automatizada incluye siete comprobaciones estructurales y de consistencia. Ejecútala desde la raíz del repositorio con `node --test projects/eas-business-kit/tests/*.test.mjs` (Node.js 18 o posterior).
