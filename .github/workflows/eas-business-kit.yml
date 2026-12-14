@@ -34,6 +34,7 @@ jobs:
       - name: Check application and Worker syntax
         working-directory: projects/eas-business-kit
         run: |
-          node --check src/app.js
+          node --check public/src/app.js
+          node --check public/service-worker.js
           node --check auth-gate.mjs
           node --check worker.mjs
