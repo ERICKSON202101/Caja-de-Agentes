@@ -31,9 +31,9 @@ jobs:
         working-directory: projects/eas-business-kit
         run: node --test tests/*.test.mjs
 
-      - name: Check application and middleware syntax
+      - name: Check application and Worker syntax
         working-directory: projects/eas-business-kit
         run: |
           node --check src/app.js
           node --check auth-gate.mjs
-          node --check middleware.mjs
+          node --check worker.mjs
