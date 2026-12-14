@@ -27,7 +27,7 @@ function constantTimeEqual(left, right) {
 }
 
 async function passwordMatches(candidate, expected) {
-  if (typeof candidate !== "string" || typeof expected !== "string" || !expected) return false;
+  if (typeof candidate !== "string" || candidate.length > 256 || typeof expected !== "string" || !expected || expected.length > 256) return false;
   return constantTimeEqual(await digest(candidate), await digest(expected));
 }
 
@@ -126,7 +126,7 @@ function languageFrom(request) {
 }
 
 export async function handlePreviewAccess(request, { password, sessionSecret, now = Date.now() } = {}) {
-  if (!password || !sessionSecret) return htmlResponse("Preview access is not configured.", 503);
+  if (typeof password !== "string" || !password || typeof sessionSecret !== "string" || sessionSecret.length < 32) return htmlResponse("Preview access is not configured.", 503);
 
   const url = new URL(request.url);
   const language = languageFrom(request);
