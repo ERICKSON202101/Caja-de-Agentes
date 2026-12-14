@@ -81,3 +81,10 @@ test("Spanish and English dictionaries contain the same complete set of keys", (
   assert.equal(new Set(keys[1]).size, keys[1].length, "English dictionary must not repeat keys");
   assert.deepEqual([...keys[0]].sort(), [...keys[1]].sort(), "Spanish and English dictionaries must define identical keys");
 });
+
+test("preview sign-out is visible, translated and points to the protected logout route", () => {
+  assert.match(html, /href=["']\/__auth\/logout["'][^>]*data-i18n=["']logoutLabel["']/);
+  const dictionaries = extractDictionaries(app);
+  assert.equal(dictionaries.length, 2);
+  for (const [, , body] of dictionaries) assert.match(body, /logoutLabel:/);
+});
