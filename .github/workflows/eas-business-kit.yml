@@ -1,0 +1,39 @@
+name: EAS Business Kit checks
+
+on:
+  pull_request:
+    paths:
+      - "projects/eas-business-kit/**"
+      - ".github/workflows/eas-business-kit.yml"
+  push:
+    branches:
+      - "feat/pwa-installable-preview"
+    paths:
+      - "projects/eas-business-kit/**"
+      - ".github/workflows/eas-business-kit.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Run automated tests
+        working-directory: projects/eas-business-kit
+        run: node --test tests/*.test.mjs
+
+      - name: Check application and middleware syntax
+        working-directory: projects/eas-business-kit
+        run: |
+          node --check src/app.js
+          node --check auth-gate.mjs
+          node --check middleware.mjs
