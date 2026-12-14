@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "engines": { "node": ">=20" },
-  "dependencies": { "@vercel/functions": "^3.0.0" },
-  "scripts": { "test": "node --test tests/*.test.mjs" }
+  "scripts": {
+    "test": "node --test tests/*.test.mjs"
+  }
 }
