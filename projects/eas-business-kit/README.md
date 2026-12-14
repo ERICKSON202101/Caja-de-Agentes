@@ -1,54 +1,96 @@
 # EAS Business Kit 1.0
 
-Base inicial de la aplicación web de EAS Business Kit. Esta entrega contiene únicamente la pantalla de configuración básica del negocio; no representa todavía los 14 módulos del producto.
+Base inicial de la aplicación web de EAS Business Kit. Esta entrega incluye la configuración básica del negocio, una primera capa PWA y una protección temporal de acceso para la vista previa; no representa todavía los 14 módulos del producto.
 
 ## Ejecutar localmente
 
-No se requieren dependencias ni proceso de compilación.
+Requiere Node.js 20 o posterior. Desde esta carpeta:
 
-1. Descarga o clona el repositorio.
-2. Abre `projects/eas-business-kit/index.html` en un navegador moderno.
-3. Selecciona Español o English.
-4. Completa el nombre y la categoría del negocio y guarda.
+1. Crea un archivo local `.dev.vars` (está excluido de Git) con:
+   - `EAS_PREVIEW_PASSWORD`: contraseña temporal de la vista previa.
+   - `EAS_PREVIEW_SESSION_SECRET`: secreto aleatorio largo, distinto de la contraseña.
+2. Ejecuta:
 
-También puede servirse esta carpeta con cualquier servidor estático local.
+```sh
+npx wrangler@4 dev
+```
+
+Abre la URL local que indique Wrangler. No abras directamente el archivo con `file://`: los service workers requieren un contexto seguro como HTTPS o localhost.
+
+## Vista previa web protegida
+
+La aplicación se sirve mediante Cloudflare Workers Static Assets. El Worker se ejecuta antes de resolver los recursos estáticos y exige autenticación en todas las rutas. Solo se publican los archivos de `public/`; las pruebas, documentación y código de servidor quedan fuera del directorio de assets.
+
+En el panel de Cloudflare, crea un Worker desde este repositorio o inicia sesión con Wrangler. Configura las variables privadas sin incluirlas en Git:
+
+```sh
+npx wrangler@4 secret put EAS_PREVIEW_PASSWORD
+npx wrangler@4 secret put EAS_PREVIEW_SESSION_SECRET
+npx wrangler@4 deploy
+```
+
+Wrangler solicita cada valor de forma interactiva. No pegues secretos en commits, issues, comentarios o archivos versionados. Para desarrollo local, usa `.dev.vars` y nunca lo subas.
+
+La protección falla cerrada (HTTP 503) si falta cualquiera de los dos secretos. Al iniciar sesión se crea una cookie HttpOnly, Secure y SameSite=Strict con vencimiento de 12 horas. Para cerrar la sesión, visita `/__auth/logout`. Cambiar la contraseña o el secreto invalida las sesiones anteriores.
+
+La configuración prevista usa Workers Free: hasta 100.000 invocaciones del Worker por día y 10 ms de CPU por invocación; las solicitudes de recursos estáticos son gratuitas. Si se alcanza el límite gratuito, el Worker puede responder HTTP 429 hasta que se reinicie el cupo; no se debe cambiar a un plan de pago ni habilitar facturación para este proyecto sin autorización expresa. Consulta la documentación oficial de Cloudflare Workers Pricing y Limits.
+
+La contraseña temporal es corta y compartida; úsala solo para probar esta pantalla sin datos reales ni confidenciales. Cámbiala por una frase larga antes de invitar a más personas o usar datos de negocio.
+
+## Instalar como aplicación
+
+1. Abre la aplicación desde localhost o una dirección HTTPS y completa el acceso.
+2. En Chrome, abre el menú del navegador.
+3. Selecciona **Instalar EAS Business Kit** o **Instalar página como aplicación**, si el navegador ofrece esa opción.
+4. Abre la aplicación instalada desde el lanzador.
+
+La disponibilidad del botón de instalación depende del navegador. La aplicación sigue siendo utilizable como sitio web si la instalación no está disponible.
 
 ## Estructura
 
-- `index.html`: estructura semántica de la pantalla inicial.
-- `src/styles.css`: estilos responsive e identidad visual inicial.
-- `src/app.js`: traducciones, validación y persistencia local.
+- `public/index.html`: estructura semántica de la pantalla inicial.
+- `public/manifest.webmanifest`: manifiesto PWA.
+- `public/service-worker.js`: caché de recursos básicos para apertura posterior sin conexión.
+- `public/assets/eas-icon.svg`: icono vectorial local.
+- `public/src/styles.css`: estilos responsive e identidad visual inicial.
+- `public/src/app.js`: traducciones, validación, persistencia local y registro del service worker.
+- `worker.mjs` y `auth-gate.mjs`: servidor de acceso temporal y validación de sesión.
+- `wrangler.jsonc`: configuración de Workers Static Assets.
+- `tests/`: comprobaciones automatizadas.
 
 ## Estado y límites conocidos
 
 - La configuración se almacena en `localStorage` del navegador y dispositivo actual.
-- No existe sincronización en la nube, autenticación, cuentas ni colaboración multiusuario.
+- La caché offline conserva la interfaz básica; no sincroniza datos entre dispositivos.
+- No existe sincronización en la nube, cuentas de usuario ni colaboración multiusuario.
+- La contraseña temporal es compartida entre testers; no es un sistema de cuentas personales ni roles.
 - No se garantiza respaldo automático; el usuario puede perder los datos si borra el almacenamiento del navegador.
 - Los módulos de administración, ventas, inventario, finanzas y demás áreas aún no están implementados.
-- No se trata todavía de una PWA instalable.
-- Si el almacenamiento local no puede leerse o contiene JSON inválido, la pantalla informa del problema en el área de estado; no intenta reparar ni sobrescribir esos datos automáticamente.
+- Esta PWA no incluye todavía publicación en tiendas ni notificaciones.
 
-## Verificación manual
+## Verificación manual en navegador
 
-1. Abrir la página en escritorio y móvil.
-2. Cambiar el idioma y comprobar textos y etiquetas.
-3. Intentar guardar con el nombre vacío: debe aparecer un error asociado al campo y el foco debe volver al nombre.
-4. Intentar guardar sin categoría: debe aparecer un error asociado a la lista y el foco debe volver a ella.
-5. Guardar un perfil válido y recargar: nombre y categoría deben mantenerse.
-6. Cambiar de idioma y guardar: los mensajes deben aparecer en el idioma seleccionado.
-7. Para comprobar el error de lectura, introducir JSON inválido en la clave `eas-business-kit:business-profile` desde las herramientas del navegador y recargar; debe anunciarse el mensaje de error sin borrar automáticamente el valor.
-8. Usar un lector de pantalla o inspeccionar el árbol de accesibilidad: cada campo debe anunciar su mensaje mediante `aria-describedby`.
+1. Ejecutar Wrangler en modo local y abrir la URL HTTPS/localhost.
+2. Comprobar que sin sesión aparece la pantalla de contraseña.
+3. Introducir una clave incorrecta: debe rechazarse.
+4. Introducir la clave correcta: debe abrir la aplicación y establecer una cookie segura.
+5. Recargar: la sesión debe mantenerse durante su vigencia.
+6. Visitar `/__auth/logout`: la sesión debe cerrarse.
+7. Cambiar idioma y comprobar textos y etiquetas.
+8. Guardar un perfil válido y recargar: nombre y categoría deben mantenerse.
+9. Abrir DevTools > Application y confirmar que el manifiesto y service worker se registran.
+10. Comprobar el modo offline después de la primera carga autenticada.
 
 ## Pruebas automatizadas
 
-Con Node.js 18 o posterior, desde la raíz del repositorio ejecuta:
+Desde esta carpeta, con Node.js 20 o posterior:
 
-`node --test projects/eas-business-kit/tests/*.test.mjs`
+```sh
+npm test
+```
 
-La suite comprueba el idioma y viewport, las claves ES/EN usadas por textos y placeholders, referencias de accesibilidad, selectores DOM, estilos responsive y ausencia de recursos remotos. Esta instrucción describe cómo ejecutar las pruebas; no implica que se hayan ejecutado en cada entorno.
+La suite comprueba estructura, paridad ES/EN, referencias de accesibilidad, estilos responsive, manifiesto PWA, caché offline y lógica de autenticación. No sustituye las pruebas manuales en Chrome, móvil o lector de pantalla.
 
 ## Dependencias y licencias
 
-La base utiliza HTML, CSS y JavaScript nativos del navegador, sin dependencias externas. No se han incorporado bibliotecas de terceros.
-
-La suite automatizada incluye siete comprobaciones estructurales y de consistencia. Ejecútala desde la raíz del repositorio con `node --test projects/eas-business-kit/tests/*.test.mjs` (Node.js 18 o posterior).
+La interfaz utiliza HTML, CSS y JavaScript nativos del navegador. Wrangler se usa únicamente como herramienta gratuita de desarrollo y despliegue; no se incorporan librerías de interfaz ni servicios de pago.

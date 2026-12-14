@@ -3,9 +3,9 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 const root = new URL("../", import.meta.url);
-const html = readFileSync(new URL("index.html", root), "utf8");
-const app = readFileSync(new URL("src/app.js", root), "utf8");
-const css = readFileSync(new URL("src/styles.css", root), "utf8");
+const html = readFileSync(new URL("public/index.html", root), "utf8");
+const app = readFileSync(new URL("public/src/app.js", root), "utf8");
+const css = readFileSync(new URL("public/src/styles.css", root), "utf8");
 
 function ids(source) {
   return new Set([...source.matchAll(/\bid=["']([^"']+)["']/g)].map((match) => match[1]));
@@ -80,4 +80,11 @@ test("Spanish and English dictionaries contain the same complete set of keys", (
   assert.equal(new Set(keys[0]).size, keys[0].length, "Spanish dictionary must not repeat keys");
   assert.equal(new Set(keys[1]).size, keys[1].length, "English dictionary must not repeat keys");
   assert.deepEqual([...keys[0]].sort(), [...keys[1]].sort(), "Spanish and English dictionaries must define identical keys");
+});
+
+test("preview sign-out is visible, translated and points to the protected logout route", () => {
+  assert.match(html, /href=["']\/__auth\/logout["'][^>]*data-i18n=["']logoutLabel["']/);
+  const dictionaries = extractDictionaries(app);
+  assert.equal(dictionaries.length, 2);
+  for (const [, , body] of dictionaries) assert.match(body, /logoutLabel:/);
 });

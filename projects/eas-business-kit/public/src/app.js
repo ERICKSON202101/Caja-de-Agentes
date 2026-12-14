@@ -13,6 +13,7 @@ const translations = {
     localNote: "Por ahora, estos datos se guardan únicamente en este dispositivo.",
     foundationNote: "Esta es la base inicial de EAS Business Kit. Los módulos se habilitarán a medida que se desarrollen y prueben.",
     footerLabel: "Excelencia · Automatización · Soluciones",
+    logoutLabel: "Cerrar sesión",
     nameRequired: "Escribe el nombre de tu negocio.",
     typeRequired: "Selecciona el tipo de negocio.",
     saved: "Configuración guardada en este dispositivo.",
@@ -32,6 +33,7 @@ const translations = {
     localNote: "For now, this information is saved only on this device.",
     foundationNote: "This is the initial EAS Business Kit foundation. Modules will become available as they are developed and tested.",
     footerLabel: "Excellence · Automation · Solutions",
+    logoutLabel: "Sign out",
     nameRequired: "Enter your business name.",
     typeRequired: "Choose a business type.",
     saved: "Setup saved on this device.",
@@ -64,7 +66,7 @@ function applyLanguage(language) {
     if (translations[selected][key]) element.placeholder = translations[selected][key];
   });
   languageSelect.value = selected;
-  document.querySelector("#language-select").setAttribute("aria-label", translations[selected].languageLabel);
+  languageSelect.setAttribute("aria-label", translations[selected].languageLabel);
   nameError.textContent = "";
   typeError.textContent = "";
   saveStatus.textContent = "";
@@ -121,3 +123,11 @@ businessForm.addEventListener("submit", (event) => {
 document.querySelector("#current-year").textContent = String(new Date().getFullYear());
 applyLanguage("es");
 loadBusinessProfile();
+
+if ("serviceWorker" in navigator && window.isSecureContext) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./service-worker.js").catch(() => {
+      // The app remains usable online if offline support cannot be enabled.
+    });
+  });
+}
