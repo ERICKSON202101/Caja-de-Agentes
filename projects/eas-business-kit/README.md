@@ -6,7 +6,7 @@ Base inicial de la aplicación web de EAS Business Kit. Esta entrega incluye la 
 
 Requiere Node.js 20 o posterior. Desde esta carpeta:
 
-1. Crea un archivo local `.dev.vars` (está excluido de Git) con dos valores:
+1. Crea un archivo local `.dev.vars` (está excluido de Git) con:
    - `EAS_PREVIEW_PASSWORD`: contraseña temporal de la vista previa.
    - `EAS_PREVIEW_SESSION_SECRET`: secreto aleatorio largo, distinto de la contraseña.
 2. Ejecuta:
@@ -19,7 +19,7 @@ Abre la URL local que indique Wrangler. No abras directamente el archivo con `fi
 
 ## Vista previa web protegida
 
-La aplicación se sirve mediante Cloudflare Workers Static Assets. El Worker se ejecuta antes de resolver los recursos estáticos y exige autenticación en todas las rutas. Solo permite los archivos públicos de la interfaz; no expone README, pruebas ni código de servidor.
+La aplicación se sirve mediante Cloudflare Workers Static Assets. El Worker se ejecuta antes de resolver los recursos estáticos y exige autenticación en todas las rutas. Solo se publican los archivos de `public/`; las pruebas, documentación y código de servidor quedan fuera del directorio de assets.
 
 En el panel de Cloudflare, crea un Worker desde este repositorio o inicia sesión con Wrangler. Configura las variables privadas sin incluirlas en Git:
 
@@ -33,9 +33,9 @@ Wrangler solicita cada valor de forma interactiva. No pegues secretos en commits
 
 La protección falla cerrada (HTTP 503) si falta cualquiera de los dos secretos. Al iniciar sesión se crea una cookie HttpOnly, Secure y SameSite=Strict con vencimiento de 12 horas. Para cerrar la sesión, visita `/__auth/logout`. Cambiar la contraseña o el secreto invalida las sesiones anteriores.
 
-La configuración prevista usa Workers Free: hasta 100.000 invocaciones del Worker por día y 10 ms de CPU por invocación; las solicitudes de recursos estáticos son gratuitas. Si se alcanza el límite gratuito, el Worker deja de responder correctamente hasta el siguiente reinicio del cupo; no se debe cambiar a un plan de pago ni habilitar facturación para este proyecto sin autorización expresa. Referencia: documentación oficial de Cloudflare Workers Pricing y Limits.
+La configuración prevista usa Workers Free: hasta 100.000 invocaciones del Worker por día y 10 ms de CPU por invocación; las solicitudes de recursos estáticos son gratuitas. Si se alcanza el límite gratuito, el Worker puede responder HTTP 429 hasta que se reinicie el cupo; no se debe cambiar a un plan de pago ni habilitar facturación para este proyecto sin autorización expresa. Consulta la documentación oficial de Cloudflare Workers Pricing y Limits.
 
-La contraseña temporal `202101` es corta y compartida; úsala solo para probar esta pantalla sin datos reales ni confidenciales. Cámbiala por una frase larga antes de invitar a más personas o usar datos de negocio.
+La contraseña temporal es corta y compartida; úsala solo para probar esta pantalla sin datos reales ni confidenciales. Cámbiala por una frase larga antes de invitar a más personas o usar datos de negocio.
 
 ## Instalar como aplicación
 
@@ -48,21 +48,21 @@ La disponibilidad del botón de instalación depende del navegador. La aplicaci�
 
 ## Estructura
 
-- `index.html`: estructura semántica de la pantalla inicial y enlace al manifiesto.
-- `manifest.webmanifest`: nombre, icono, alcance y modo de visualización de la PWA.
-- `service-worker.js`: caché de recursos básicos para apertura posterior sin conexión.
-- `assets/eas-icon.svg`: icono vectorial local.
-- `src/styles.css`: estilos responsive e identidad visual inicial.
-- `src/app.js`: traducciones, validación, persistencia local y registro del service worker.
+- `public/index.html`: estructura semántica de la pantalla inicial.
+- `public/manifest.webmanifest`: manifiesto PWA.
+- `public/service-worker.js`: caché de recursos básicos para apertura posterior sin conexión.
+- `public/assets/eas-icon.svg`: icono vectorial local.
+- `public/src/styles.css`: estilos responsive e identidad visual inicial.
+- `public/src/app.js`: traducciones, validación, persistencia local y registro del service worker.
 - `worker.mjs` y `auth-gate.mjs`: servidor de acceso temporal y validación de sesión.
 - `wrangler.jsonc`: configuración de Workers Static Assets.
-- `tests/`: comprobaciones automatizadas sin dependencias externas.
+- `tests/`: comprobaciones automatizadas.
 
 ## Estado y límites conocidos
 
 - La configuración se almacena en `localStorage` del navegador y dispositivo actual.
 - La caché offline conserva la interfaz básica; no sincroniza datos entre dispositivos.
-- No existe sincronización en la nube, autenticación de usuarios, cuentas ni colaboración multiusuario.
+- No existe sincronización en la nube, cuentas de usuario ni colaboración multiusuario.
 - La contraseña temporal es compartida entre testers; no es un sistema de cuentas personales ni roles.
 - No se garantiza respaldo automático; el usuario puede perder los datos si borra el almacenamiento del navegador.
 - Los módulos de administración, ventas, inventario, finanzas y demás áreas aún no están implementados.
@@ -93,4 +93,4 @@ La suite comprueba estructura, paridad ES/EN, referencias de accesibilidad, esti
 
 ## Dependencias y licencias
 
-La interfaz utiliza HTML, CSS y JavaScript nativos del navegador. Wrangler se utiliza únicamente como herramienta gratuita de desarrollo y despliegue; no se incorporan librerías de interfaz ni servicios de pago.
+La interfaz utiliza HTML, CSS y JavaScript nativos del navegador. Wrangler se usa únicamente como herramienta gratuita de desarrollo y despliegue; no se incorporan librerías de interfaz ni servicios de pago.
