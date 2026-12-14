@@ -3,10 +3,10 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 const root = new URL("../", import.meta.url);
-const html = readFileSync(new URL("index.html", root), "utf8");
-const manifest = JSON.parse(readFileSync(new URL("manifest.webmanifest", root), "utf8"));
-const worker = readFileSync(new URL("service-worker.js", root), "utf8");
-const icon = readFileSync(new URL("assets/eas-icon.svg", root), "utf8");
+const html = readFileSync(new URL("public/index.html", root), "utf8");
+const manifest = JSON.parse(readFileSync(new URL("public/manifest.webmanifest", root), "utf8"));
+const worker = readFileSync(new URL("public/service-worker.js", root), "utf8");
+const icon = readFileSync(new URL("public/assets/eas-icon.svg", root), "utf8");
 
 test("HTML links a local PWA manifest and theme metadata", () => {
   assert.match(html, /rel=["']manifest["'][^>]*href=["']\.\/manifest\.webmanifest["']/);
@@ -24,7 +24,7 @@ test("PWA manifest is install-oriented and uses a local icon", () => {
 });
 
 test("service worker precaches the complete local application shell", () => {
-  for (const asset of ["./index.html", "./manifest.webmanifest", "./src/styles.css", "./src/app.js", "./assets/eas-icon.svg"]) {
+  for (const asset of ["./", "./index.html", "./manifest.webmanifest", "./src/styles.css", "./src/app.js", "./assets/eas-icon.svg"]) {
     assert.ok(worker.includes(asset), "missing precached asset: " + asset);
   }
   assert.match(worker, /addAll\(APP_SHELL\)/);
@@ -33,7 +33,7 @@ test("service worker precaches the complete local application shell", () => {
 });
 
 test("service worker registration is restricted to secure contexts", () => {
-  const app = readFileSync(new URL("src/app.js", root), "utf8");
+  const app = readFileSync(new URL("public/src/app.js", root), "utf8");
   assert.match(app, /"serviceWorker" in navigator && window\.isSecureContext/);
   assert.match(app, /register\("\.\/service-worker\.js"\)/);
 });
