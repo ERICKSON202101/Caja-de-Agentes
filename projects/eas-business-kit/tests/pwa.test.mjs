@@ -7,6 +7,8 @@ const html = readFileSync(new URL("public/index.html", root), "utf8");
 const manifest = JSON.parse(readFileSync(new URL("public/manifest.webmanifest", root), "utf8"));
 const worker = readFileSync(new URL("public/service-worker.js", root), "utf8");
 const icon = readFileSync(new URL("public/assets/eas-icon.svg", root), "utf8");
+const app = readFileSync(new URL("public/src/app.js", root), "utf8");
+const wrangler = JSON.parse(readFileSync(new URL("wrangler.jsonc", root), "utf8"));
 
 test("HTML links a local PWA manifest and theme metadata", () => {
   assert.match(html, /rel=["']manifest["'][^>]*href=["']\.\/manifest\.webmanifest["']/);
@@ -43,7 +45,14 @@ test("app icon is a local scalable SVG with the EAS identity", () => {
   assert.match(icon, />EAS<\/text>/);
 });
 
-const publicSource = [html, manifest && JSON.stringify(manifest), worker, icon].join("\n");
+const publicSource = [html, manifest && JSON.stringify(manifest), worker, icon, app].join("\n");
 test("public PWA files do not contain server-side credential names", () => {
   assert.doesNotMatch(publicSource, /EAS_PREVIEW_PASSWORD|EAS_PREVIEW_SESSION_SECRET/);
+});
+
+test("Cloudflare config runs the Worker before serving only the public asset directory", () => {
+  assert.equal(wrangler.main, "worker.mjs");
+  assert.equal(wrangler.assets.directory, "./public");
+  assert.equal(wrangler.assets.binding, "ASSETS");
+  assert.equal(wrangler.assets.run_worker_first, true);
 });
