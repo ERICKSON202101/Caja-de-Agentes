@@ -1,0 +1,44 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+const root = new URL("../", import.meta.url);
+const html = readFileSync(new URL("index.html", root), "utf8");
+const manifest = JSON.parse(readFileSync(new URL("manifest.webmanifest", root), "utf8"));
+const worker = readFileSync(new URL("service-worker.js", root), "utf8");
+const icon = readFileSync(new URL("assets/eas-icon.svg", root), "utf8");
+
+test("HTML links a local PWA manifest and theme metadata", () => {
+  assert.match(html, /rel=["']manifest["'][^>]*href=["']\.\/manifest\.webmanifest["']/);
+  assert.match(html, /name=["']theme-color["']/);
+  assert.match(html, /rel=["']apple-touch-icon["']/);
+});
+
+test("PWA manifest is install-oriented and uses a local icon", () => {
+  assert.equal(manifest.name, "EAS Business Kit 1.0");
+  assert.equal(manifest.display, "standalone");
+  assert.equal(manifest.start_url, "./index.html");
+  assert.equal(manifest.scope, "./");
+  assert.ok(manifest.icons.some((entry) => entry.src === "./assets/eas-icon.svg"));
+  assert.equal(manifest.icons.some((entry) => /^https?:/.test(entry.src)), false);
+});
+
+test("service worker precaches the complete local application shell", () => {
+  for (const asset of ["./index.html", "./manifest.webmanifest", "./src/styles.css", "./src/app.js", "./assets/eas-icon.svg"]) {
+    assert.ok(worker.includes(asset), "missing precached asset: " + asset);
+  }
+  assert.match(worker, /addAll\(APP_SHELL\)/);
+  assert.match(worker, /request\.mode === "navigate"/);
+  assert.match(worker, /caches\.delete\(key\)/);
+});
+
+test("service worker registration is restricted to secure contexts", () => {
+  const app = readFileSync(new URL("src/app.js", root), "utf8");
+  assert.match(app, /"serviceWorker" in navigator && window\.isSecureContext/);
+  assert.match(app, /register\("\.\/service-worker\.js"\)/);
+});
+
+test("app icon is a local scalable SVG with the EAS identity", () => {
+  assert.match(icon, /<svg[^>]+viewBox=["']0 0 512 512["']/);
+  assert.match(icon, />EAS<\/text>/);
+});
