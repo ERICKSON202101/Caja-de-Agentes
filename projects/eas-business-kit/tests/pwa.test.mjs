@@ -42,3 +42,8 @@ test("app icon is a local scalable SVG with the EAS identity", () => {
   assert.match(icon, /<svg[^>]+viewBox=["']0 0 512 512["']/);
   assert.match(icon, />EAS<\/text>/);
 });
+
+const publicSource = [html, manifest && JSON.stringify(manifest), worker, icon].join("\n");
+test("public PWA files do not contain server-side credential names", () => {
+  assert.doesNotMatch(publicSource, /EAS_PREVIEW_PASSWORD|EAS_PREVIEW_SESSION_SECRET/);
+});
