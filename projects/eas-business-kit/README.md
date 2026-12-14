@@ -4,27 +4,38 @@ Base inicial de la aplicación web de EAS Business Kit. Esta entrega incluye la 
 
 ## Ejecutar localmente
 
-No se requieren pasos de compilación. Para probar la aplicación y la protección de acceso se necesita Node.js 20 o posterior.
+Requiere Node.js 20 o posterior. Desde esta carpeta:
+
+1. Crea un archivo local `.dev.vars` (está excluido de Git) con dos valores:
+   - `EAS_PREVIEW_PASSWORD`: contraseña temporal de la vista previa.
+   - `EAS_PREVIEW_SESSION_SECRET`: secreto aleatorio largo, distinto de la contraseña.
+2. Ejecuta:
 
 ```sh
-npm install
-EAS_PREVIEW_PASSWORD='tu-clave-local' EAS_PREVIEW_SESSION_SECRET='genera-un-secreto-largo-y-aleatorio' npx vercel dev
+npx wrangler@4 dev
 ```
 
-Abre la URL local que indique Vercel CLI. No abras directamente el archivo con `file://`: los service workers requieren un contexto seguro como HTTPS o localhost.
+Abre la URL local que indique Wrangler. No abras directamente el archivo con `file://`: los service workers requieren un contexto seguro como HTTPS o localhost.
 
-## Acceso temporal de la vista previa
+## Vista previa web protegida
 
-La protección se ejecuta en Vercel Routing Middleware antes de servir o recuperar del caché los archivos estáticos. La contraseña no está incluida en HTML, CSS, JavaScript ni en el repositorio.
+La aplicación se sirve mediante Cloudflare Workers Static Assets. El Worker se ejecuta antes de resolver los recursos estáticos y exige autenticación en todas las rutas. Solo permite los archivos públicos de la interfaz; no expone README, pruebas ni código de servidor.
 
-Configura dos variables de entorno privadas en el proyecto Vercel:
+En el panel de Cloudflare, crea un Worker desde este repositorio o inicia sesión con Wrangler. Configura las variables privadas sin incluirlas en Git:
 
-- `EAS_PREVIEW_PASSWORD`: contraseña temporal elegida para la vista previa.
-- `EAS_PREVIEW_SESSION_SECRET`: secreto aleatorio independiente, largo y privado para firmar sesiones.
+```sh
+npx wrangler@4 secret put EAS_PREVIEW_PASSWORD
+npx wrangler@4 secret put EAS_PREVIEW_SESSION_SECRET
+npx wrangler@4 deploy
+```
 
-No reutilices el secreto de sesión como contraseña. No publiques estos valores ni los incluyas en commits, capturas o logs. Si falta cualquiera de las variables, la vista previa responde con error 503 y no queda abierta por defecto.
+Wrangler solicita cada valor de forma interactiva. No pegues secretos en commits, issues, comentarios o archivos versionados. Para desarrollo local, usa `.dev.vars` y nunca lo subas.
 
-Al iniciar sesión se crea una cookie HttpOnly, Secure y SameSite=Strict con vencimiento de 12 horas. Para cerrar la sesión, visita `/__auth/logout`. Cambiar la contraseña o el secreto invalida las sesiones anteriores. Esta contraseña corta es solo para pruebas temporales sin datos reales ni confidenciales; cámbiala por una frase larga antes de invitar a más personas o usar datos de negocio.
+La protección falla cerrada (HTTP 503) si falta cualquiera de los dos secretos. Al iniciar sesión se crea una cookie HttpOnly, Secure y SameSite=Strict con vencimiento de 12 horas. Para cerrar la sesión, visita `/__auth/logout`. Cambiar la contraseña o el secreto invalida las sesiones anteriores.
+
+La configuración prevista usa Workers Free: hasta 100.000 invocaciones del Worker por día y 10 ms de CPU por invocación; las solicitudes de recursos estáticos son gratuitas. Si se alcanza el límite gratuito, el Worker deja de responder correctamente hasta el siguiente reinicio del cupo; no se debe cambiar a un plan de pago ni habilitar facturación para este proyecto sin autorización expresa. Referencia: documentación oficial de Cloudflare Workers Pricing y Limits.
+
+La contraseña temporal `202101` es corta y compartida; úsala solo para probar esta pantalla sin datos reales ni confidenciales. Cámbiala por una frase larga antes de invitar a más personas o usar datos de negocio.
 
 ## Instalar como aplicación
 
@@ -43,8 +54,9 @@ La disponibilidad del botón de instalación depende del navegador. La aplicaci�
 - `assets/eas-icon.svg`: icono vectorial local.
 - `src/styles.css`: estilos responsive e identidad visual inicial.
 - `src/app.js`: traducciones, validación, persistencia local y registro del service worker.
-- `middleware.mjs` y `auth-gate.mjs`: protección temporal de acceso en servidor.
-- `tests/`: comprobaciones automatizadas sin dependencias de test externas.
+- `worker.mjs` y `auth-gate.mjs`: servidor de acceso temporal y validación de sesión.
+- `wrangler.jsonc`: configuración de Workers Static Assets.
+- `tests/`: comprobaciones automatizadas sin dependencias externas.
 
 ## Estado y límites conocidos
 
@@ -58,7 +70,7 @@ La disponibilidad del botón de instalación depende del navegador. La aplicaci�
 
 ## Verificación manual en navegador
 
-1. Iniciar el servidor local y abrir la URL HTTPS/localhost.
+1. Ejecutar Wrangler en modo local y abrir la URL HTTPS/localhost.
 2. Comprobar que sin sesión aparece la pantalla de contraseña.
 3. Introducir una clave incorrecta: debe rechazarse.
 4. Introducir la clave correcta: debe abrir la aplicación y establecer una cookie segura.
@@ -77,14 +89,8 @@ Desde esta carpeta, con Node.js 20 o posterior:
 npm test
 ```
 
-Desde la raíz del repositorio:
-
-```sh
-node --test projects/eas-business-kit/tests/*.test.mjs
-```
-
-Las pruebas inspeccionan la estructura, paridad ES/EN, accesibilidad, estilos responsive, manifiesto PWA, caché offline y lógica de autenticación. No sustituyen las pruebas manuales en Chrome, móvil o lector de pantalla.
+La suite comprueba estructura, paridad ES/EN, referencias de accesibilidad, estilos responsive, manifiesto PWA, caché offline y lógica de autenticación. No sustituye las pruebas manuales en Chrome, móvil o lector de pantalla.
 
 ## Dependencias y licencias
 
-La interfaz utiliza HTML, CSS y JavaScript nativos del navegador. La única dependencia de despliegue es `@vercel/functions`, usada para continuar la petición después de la verificación del middleware. No se incorporan servicios de pago ni librerías de interfaz.
+La interfaz utiliza HTML, CSS y JavaScript nativos del navegador. Wrangler se utiliza únicamente como herramienta gratuita de desarrollo y despliegue; no se incorporan librerías de interfaz ni servicios de pago.
