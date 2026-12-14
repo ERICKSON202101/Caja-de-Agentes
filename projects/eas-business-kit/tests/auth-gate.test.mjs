@@ -72,3 +72,8 @@ test("logout clears the session cookie", async () => {
   });
   assert.match(response.headers.get("set-cookie"), /Max-Age=0/);
 });
+
+test("preview fails closed when the session signing secret is too short", async () => {
+  const response = await handlePreviewAccess(request(), { password, sessionSecret: "short", now });
+  assert.equal(response.status, 503);
+});
