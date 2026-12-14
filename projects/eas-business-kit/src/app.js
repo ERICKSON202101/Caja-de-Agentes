@@ -64,7 +64,7 @@ function applyLanguage(language) {
     if (translations[selected][key]) element.placeholder = translations[selected][key];
   });
   languageSelect.value = selected;
-  document.querySelector("#language-select").setAttribute("aria-label", translations[selected].languageLabel);
+  languageSelect.setAttribute("aria-label", translations[selected].languageLabel);
   nameError.textContent = "";
   typeError.textContent = "";
   saveStatus.textContent = "";
@@ -121,3 +121,11 @@ businessForm.addEventListener("submit", (event) => {
 document.querySelector("#current-year").textContent = String(new Date().getFullYear());
 applyLanguage("es");
 loadBusinessProfile();
+
+if ("serviceWorker" in navigator && window.isSecureContext) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./service-worker.js").catch(() => {
+      // The app remains usable online if offline support cannot be enabled.
+    });
+  });
+}
