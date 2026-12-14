@@ -41,14 +41,14 @@ También puede servirse esta carpeta con cualquier servidor estático local.
 
 ## Pruebas automatizadas
 
-Con Node.js 18 o posterior, desde la raíz del repositorio ejecuta:
+Requiere Node.js 18 o posterior. Desde la raíz del repositorio ejecuta:
 
-`node --test projects/eas-business-kit/tests/*.test.mjs`
+```sh
+node --test projects/eas-business-kit/tests/*.test.mjs
+```
 
-La suite comprueba el idioma y viewport, las claves ES/EN usadas por textos y placeholders, referencias de accesibilidad, selectores DOM, estilos responsive y ausencia de recursos remotos. Esta instrucción describe cómo ejecutar las pruebas; no implica que se hayan ejecutado en cada entorno.
+La suite contiene siete comprobaciones estáticas de estructura HTML, paridad ES/EN, referencias de accesibilidad, selectores DOM, estilos responsive y ausencia de dependencias remotas. No sustituye pruebas de interacción real, lector de pantalla ni validación visual en navegadores y dispositivos. Ejecutar este comando localmente no implica que GitHub Actions lo haya ejecutado.
 
 ## Dependencias y licencias
 
-La base utiliza HTML, CSS y JavaScript nativos del navegador, sin dependencias externas. No se han incorporado bibliotecas de terceros.
-
-La suite automatizada incluye siete comprobaciones estructurales y de consistencia. Ejecútala desde la raíz del repositorio con `node --test projects/eas-business-kit/tests/*.test.mjs` (Node.js 18 o posterior).
+La aplicación utiliza HTML, CSS y JavaScript nativos del navegador, sin dependencias externas. La suite utiliza el ejecutor de pruebas integrado de Node.js; no requiere paquetes adicionales.
