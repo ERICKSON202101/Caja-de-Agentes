@@ -1,0 +1,3 @@
+# Local-only values. Copy this file to .dev.vars and replace both placeholders.
+EAS_PREVIEW_PASSWORD="replace-with-a-temporary-preview-password"
+EAS_PREVIEW_SESSION_SECRET="replace-with-a-long-random-secret"
