@@ -45,7 +45,7 @@ export async function createSessionToken(secret, now = Date.now()) {
 }
 
 export async function verifySessionToken(token, secret, now = Date.now()) {
-  if (typeof token !== "string" || typeof secret !== "string" || !secret) return false;
+  if (typeof token !== "string" || token.length > 256 || typeof secret !== "string" || !secret) return false;
   const [expiryText, signatureText, extra] = token.split(".");
   if (!expiryText || !signatureText || extra !== undefined || !/^\d+$/.test(expiryText)) return false;
   const expiry = Number(expiryText);
