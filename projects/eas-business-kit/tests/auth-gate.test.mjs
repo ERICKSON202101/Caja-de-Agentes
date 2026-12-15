@@ -77,3 +77,22 @@ test("preview fails closed when the session signing secret is too short", async 
   const response = await handlePreviewAccess(request(), { password, sessionSecret: "short", now });
   assert.equal(response.status, 503);
 });
+
+test("malformed, oversized, and structurally invalid session tokens are rejected", async () => {
+  for (const token of [
+    "",
+    "not-a-token",
+    "123.",
+    ".signature",
+    "123.signature.extra",
+    "x".repeat(257),
+    null
+  ]) {
+    assert.equal(await verifySessionToken(token, secret, now), false);
+  }
+});
+
+test("session tokens cannot be verified with a different signing secret", async () => {
+  const token = await createSessionToken(secret, now);
+  assert.equal(await verifySessionToken(token, "another-secret-with-at-least-32-characters", now), false);
+});
