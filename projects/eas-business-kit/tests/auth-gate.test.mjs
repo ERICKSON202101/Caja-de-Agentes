@@ -96,3 +96,21 @@ test("session tokens cannot be verified with a different signing secret", async 
   const token = await createSessionToken(secret, now);
   assert.equal(await verifySessionToken(token, "another-secret-with-at-least-32-characters", now), false);
 });
+
+test("login rejects passwords longer than the configured input limit", async () => {
+  const oversizedCandidate = new URLSearchParams({ password: "x".repeat(257) });
+  const candidateResponse = await handlePreviewAccess(request("/__auth/login", {
+    method: "POST",
+    body: oversizedCandidate,
+    headers: { "content-type": "application/x-www-form-urlencoded" }
+  }), { password, sessionSecret: secret, now });
+  assert.equal(candidateResponse.status, 401);
+
+  const oversizedConfiguredPassword = new URLSearchParams({ password: "x".repeat(257) });
+  const configuredResponse = await handlePreviewAccess(request("/__auth/login", {
+    method: "POST",
+    body: oversizedConfiguredPassword,
+    headers: { "content-type": "application/x-www-form-urlencoded" }
+  }), { password: "x".repeat(257), sessionSecret: secret, now });
+  assert.equal(configuredResponse.status, 401);
+});
