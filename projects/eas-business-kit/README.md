@@ -77,9 +77,12 @@ La disponibilidad del botón de instalación depende del navegador. La aplicaci�
 5. Recargar: la sesión debe mantenerse durante su vigencia.
 6. Visitar `/__auth/logout`: la sesión debe cerrarse.
 7. Cambiar idioma y comprobar textos y etiquetas.
-8. Guardar un perfil válido y recargar: nombre y categoría deben mantenerse.
-9. Abrir DevTools > Application y confirmar que el manifiesto y service worker se registran.
-10. Comprobar el modo offline después de la primera carga autenticada.
+8. Enviar el formulario vacío: el primer campo inválido debe recibir foco, mostrar su error en el idioma activo y exponer `aria-invalid="true"`.
+9. Corregir cada campo: su mensaje debe desaparecer y `aria-invalid` debe volver a `false`.
+10. Cambiar idioma después de provocar errores: los estados de validación anteriores deben limpiarse.
+11. Guardar un perfil válido y recargar: nombre y categoría deben mantenerse.
+12. Abrir DevTools > Application y confirmar que el manifiesto y service worker se registran.
+13. Comprobar el modo offline después de la primera carga autenticada.
 
 ## Pruebas automatizadas
 
@@ -89,7 +92,7 @@ Desde esta carpeta, con Node.js 20 o posterior:
 npm test
 ```
 
-La suite comprueba estructura, paridad ES/EN, referencias de accesibilidad, estilos responsive, manifiesto PWA, caché offline y lógica de autenticación. No sustituye las pruebas manuales en Chrome, móvil o lector de pantalla.
+La suite comprueba estructura, paridad ES/EN, referencias de accesibilidad, estados `aria-invalid` y limpieza de errores, estilos responsive, manifiesto PWA, caché offline y lógica de autenticación. No sustituye las pruebas manuales en Chrome, móvil o lector de pantalla.
 
 ## Dependencias y licencias
 

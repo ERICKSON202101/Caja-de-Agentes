@@ -54,6 +54,15 @@ function currentLanguage() {
   return languageSelect.value === "en" ? "en" : "es";
 }
 
+function setFieldError(field, errorElement, message) {
+  errorElement.textContent = message;
+  field.setAttribute("aria-invalid", message ? "true" : "false");
+}
+
+function clearFieldError(field, errorElement) {
+  setFieldError(field, errorElement, "");
+}
+
 function applyLanguage(language) {
   const selected = translations[language] ? language : "es";
   document.documentElement.lang = selected;
@@ -67,8 +76,8 @@ function applyLanguage(language) {
   });
   languageSelect.value = selected;
   languageSelect.setAttribute("aria-label", translations[selected].languageLabel);
-  nameError.textContent = "";
-  typeError.textContent = "";
+  clearFieldError(nameInput, nameError);
+  clearFieldError(typeSelect, typeError);
   saveStatus.textContent = "";
 }
 
@@ -86,22 +95,25 @@ function loadBusinessProfile() {
 
 languageSelect.addEventListener("change", () => applyLanguage(currentLanguage()));
 
+nameInput.addEventListener("input", () => clearFieldError(nameInput, nameError));
+typeSelect.addEventListener("change", () => clearFieldError(typeSelect, typeError));
+
 businessForm.addEventListener("submit", (event) => {
   event.preventDefault();
   const t = translations[currentLanguage()];
   const businessName = nameInput.value.trim();
   const businessType = typeSelect.value;
-  nameError.textContent = "";
-  typeError.textContent = "";
+  clearFieldError(nameInput, nameError);
+  clearFieldError(typeSelect, typeError);
   saveStatus.textContent = "";
 
   if (!businessName) {
-    nameError.textContent = t.nameRequired;
+    setFieldError(nameInput, nameError, t.nameRequired);
     nameInput.focus();
     return;
   }
   if (!businessType) {
-    typeError.textContent = t.typeRequired;
+    setFieldError(typeSelect, typeError, t.typeRequired);
     typeSelect.focus();
     return;
   }
