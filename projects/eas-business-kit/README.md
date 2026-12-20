@@ -84,6 +84,24 @@ La disponibilidad del botón de instalación depende del navegador. La aplicaci�
 12. Abrir DevTools > Application y confirmar que el manifiesto y service worker se registran.
 13. Comprobar el modo offline después de la primera carga autenticada.
 
+
+## Manual browser verification (English)
+
+1. Run Wrangler locally and open the HTTPS/localhost URL.
+2. Confirm that the password screen appears without an active session.
+3. Enter an incorrect password and confirm that access is rejected.
+4. Enter the correct password and confirm that the app opens with a secure session cookie.
+5. Reload the page and confirm that the session remains active during its validity period.
+6. Visit `/__auth/logout` and confirm that the session ends.
+7. Switch the language and check that all visible text and labels update.
+8. Submit the empty form: the first invalid field should receive focus, show its error in the active language, and expose `aria-invalid="true"`.
+9. Correct each field: its error message should disappear and `aria-invalid` should return to `false`.
+10. Change the language after triggering validation errors and confirm that stale validation states are cleared.
+11. Save a valid profile and reload the page; confirm that the business name and category remain available.
+12. Open DevTools > Application and confirm that the manifest and service worker are registered.
+13. After the first authenticated load, test the basic offline experience.
+
+
 ## Pruebas automatizadas
 
 Desde esta carpeta, con Node.js 20 o posterior:
