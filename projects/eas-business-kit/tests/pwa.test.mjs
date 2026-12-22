@@ -63,6 +63,6 @@ test("service worker bypasses authentication endpoints", () => {
 });
 
 test("service worker does not cache responses marked no-store", () => {
-  assert.equal((worker.match(/headers\\.get\\("Cache-Control"\\)/g) || []).length, 2);
-  assert.match(worker, /response\\.ok && response\\.headers\\.get\\("Cache-Control"\\)/);
+  assert.equal((worker.match(/headers\.get\("Cache-Control"\)/g) || []).length, 2);
+  assert.match(worker, /response\.ok && response\.headers\.get\("Cache-Control"\)/);
 });
