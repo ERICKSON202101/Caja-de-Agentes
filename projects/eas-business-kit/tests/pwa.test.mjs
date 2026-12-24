@@ -62,7 +62,8 @@ test("service worker bypasses authentication endpoints", () => {
   assert.match(worker, /Authentication endpoints must always reach the Worker/);
 });
 
-test("service worker does not cache responses marked no-store", () => {
-  assert.equal((worker.match(/headers\.get\("Cache-Control"\)/g) || []).length, 2);
-  assert.match(worker, /response\.ok && response\.headers\.get\("Cache-Control"\)/);
+test("service worker parses Cache-Control directives before caching", () => {
+  assert.match(worker, /function isCacheableResponse\(response\)/);
+  assert.match(worker, /directives\.includes\("no-store"\)/);
+  assert.equal((worker.match(/isCacheableResponse\(response\)/g) || []).length, 3);
 });

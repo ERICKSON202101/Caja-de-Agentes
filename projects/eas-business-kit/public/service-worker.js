@@ -8,6 +8,13 @@ const APP_SHELL = [
   "./assets/eas-icon.svg"
 ];
 
+function isCacheableResponse(response) {
+  const directives = (response.headers.get("Cache-Control") || "")
+    .split(",")
+    .map((directive) => directive.trim().split("=", 1)[0].toLowerCase());
+  return response.ok && !directives.includes("no-store");
+}
+
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL))
@@ -36,7 +43,7 @@ self.addEventListener("fetch", (event) => {
   if (request.mode === "navigate") {
     event.respondWith(
       fetch(request).then((response) => {
-        if (response.ok && response.headers.get("Cache-Control")?.toLowerCase().includes("no-store") !== true) {
+        if (isCacheableResponse(response)) {
           const copy = response.clone();
           caches.open(CACHE_NAME).then((cache) => cache.put("./index.html", copy));
         }
@@ -48,7 +55,7 @@ self.addEventListener("fetch", (event) => {
 
   event.respondWith(
     caches.match(request).then((cached) => cached || fetch(request).then((response) => {
-      if (response.ok && response.headers.get("Cache-Control")?.toLowerCase().includes("no-store") !== true) {
+      if (isCacheableResponse(response)) {
         const copy = response.clone();
         caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
       }
