@@ -82,3 +82,18 @@ test("a similarly named directive is not mistaken for no-store", async () => {
   await new Promise((resolve) => setImmediate(resolve));
   assert.equal(harness.stored.length, 1);
 });
+
+test("navigation responses marked no-store are not cached as the app shell", async () => {
+  const harness = createWorkerHarness(new Response("private page", {
+    headers: { "Cache-Control": "no-store" }
+  }));
+  const result = await harness.dispatch({
+    method: "GET",
+    mode: "navigate",
+    url: "https://eas.example.test/private"
+  });
+
+  assert.equal(await result.text(), "private page");
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(harness.stored.length, 0);
+});
