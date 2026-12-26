@@ -32,6 +32,16 @@ IndexedDB stores structured objects through transactions and can support offline
 - **Compatibilidad / Compatibility:** probar navegadores de escritorio y móvil realmente soportados; detectar ausencia o fallo de IndexedDB y mostrar un error comprensible, sin descartar silenciosamente datos.
 - **Accesibilidad e idiomas / Accessibility and languages:** los estados de guardado, error, exportación e importación deben ser anunciables por tecnologías de asistencia y traducidos ES/EN.
 
+## 3.1 Persistencia solicitada y durabilidad / Requested persistence and durability
+
+La API `navigator.storage.persist()` permite solicitar al navegador almacenamiento persistente para el origen. La solicitud puede ser denegada o concedida según las políticas del navegador; no debe tratarse como garantía universal ni sustituye las copias de seguridad. La aplicación debe consultar `navigator.storage.persisted()` cuando necesite conocer el estado y explicar al usuario qué significa.
+
+The `navigator.storage.persist()` API lets an origin request persistent storage from the browser. The request may be denied or granted according to browser policy; it is not a universal guarantee and does not replace backups. The application should use `navigator.storage.persisted()` when it needs to check the current status and explain its meaning to users.
+
+IndexedDB permite indicar una preferencia de durabilidad (`strict`, `relaxed` o `default`) al crear ciertas transacciones. Es una sugerencia al agente de usuario, no una promesa de que los datos sobrevivirán a fallos del dispositivo, limpieza del perfil, corrupción o eliminación por el usuario. No seleccionar `strict` por defecto sin medir su impacto y justificarlo según el tipo de dato.
+
+IndexedDB transactions can accept a durability hint (`strict`, `relaxed`, or `default`). This is a user-agent hint, not a promise that data will survive device failure, profile cleanup, corruption, or user deletion. Do not choose `strict` by default without measuring its impact and justifying it for the data type.
+
 ## 4. Matriz de pruebas antes de elegir / Evaluation test matrix
 
 1. Crear, leer, actualizar y eliminar un registro de prueba no sensible.
