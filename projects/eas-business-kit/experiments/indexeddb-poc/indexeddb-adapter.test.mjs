@@ -31,3 +31,19 @@ test("propagates a synchronous database-open exception", async () => {
   const indexedDBApi = { open() { throw new Error("blocked by policy"); } };
   await assert.rejects(deleteProfile(indexedDBApi), { code: "storage-open-failed" });
 });
+
+test("closes a database that opens after a blocked request was rejected", async () => {
+  let request;
+  let closed = false;
+  const indexedDBApi = {
+    open() {
+      request = {};
+      queueMicrotask(() => request.onblocked());
+      return request;
+    }
+  };
+  await assert.rejects(openProfileDatabase(indexedDBApi), { code: "storage-blocked" });
+  request.result = { close() { closed = true; } };
+  request.onsuccess();
+  assert.equal(closed, true);
+});
