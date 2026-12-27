@@ -20,7 +20,7 @@ node --check projects/eas-business-kit/experiments/indexeddb-poc/indexeddb-adapt
 
 ### Límites
 
-Las pruebas utilizan un doble mínimo para simular errores de la API; no prueban una implementación real de IndexedDB. No se han probado transacciones CRUD exitosas, bloqueo de versiones entre pestañas, cuotas, cierre inesperado, exportación/importación, navegador móvil ni lector de pantalla. No utilizar con datos reales. La aplicación principal continúa usando su almacenamiento actual.
+Las cinco pruebas utilizan dobles mínimos para simular errores de la API; no prueban una implementación real de IndexedDB. Cubren API ausente, perfil inválido, error de apertura, excepción síncrona y cierre de una conexión que termina abriendo después de un evento `blocked`. No se han probado transacciones CRUD exitosas, bloqueo de versiones real entre pestañas, cuotas, cierre inesperado, exportación/importación, navegador móvil ni lector de pantalla. No utilizar con datos reales. La aplicación principal continúa usando su almacenamiento actual.
 
 ## English
 
@@ -42,4 +42,4 @@ node --check projects/eas-business-kit/experiments/indexeddb-poc/indexeddb-adapt
 
 ### Limitations
 
-Tests use a minimal double to simulate API errors; they do not test a real IndexedDB implementation. Successful CRUD transactions, cross-tab version blocking, quotas, unexpected shutdown, export/import, mobile browsers, and screen readers have not been tested. Do not use with real data. The main application continues using its existing storage.
+The five tests use minimal doubles to simulate API errors; they do not test a real IndexedDB implementation. They cover unavailable API, invalid profile data, open failure, synchronous exceptions, and closing a connection that succeeds after a `blocked` event. Successful CRUD transactions, real cross-tab version blocking, quotas, unexpected shutdown, export/import, mobile browsers, and screen readers have not been tested. Do not use with real data. The main application continues using its existing storage.
