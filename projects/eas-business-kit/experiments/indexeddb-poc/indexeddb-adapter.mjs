@@ -27,6 +27,7 @@ export function openProfileDatabase(indexedDBApi = globalThis.indexedDB) {
 
   return new Promise((resolve, reject) => {
     let request;
+    let settled = false;
     try {
       request = indexedDBApi.open("eas-business-kit-poc", DATABASE_VERSION);
     } catch (cause) {
@@ -40,9 +41,24 @@ export function openProfileDatabase(indexedDBApi = globalThis.indexedDB) {
         database.createObjectStore(STORE_NAME, { keyPath: "id" });
       }
     };
-    request.onerror = () => reject(storageError("storage-open-failed", "Could not open local storage.", request.error));
-    request.onblocked = () => reject(storageError("storage-blocked", "Storage upgrade is blocked by another open tab."));
-    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => {
+      if (settled) return;
+      settled = true;
+      reject(storageError("storage-open-failed", "Could not open local storage.", request.error));
+    };
+    request.onblocked = () => {
+      if (settled) return;
+      settled = true;
+      reject(storageError("storage-blocked", "Storage upgrade is blocked by another open tab."));
+    };
+    request.onsuccess = () => {
+      if (settled) {
+        request.result.close();
+        return;
+      }
+      settled = true;
+      resolve(request.result);
+    };
   });
 }
 
