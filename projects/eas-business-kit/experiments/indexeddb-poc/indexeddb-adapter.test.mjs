@@ -47,3 +47,68 @@ test("closes a database that opens after a blocked request was rejected", async 
   request.onsuccess();
   assert.equal(closed, true);
 });
+
+function createIndexedDBMock() {
+  const records = new Map();
+  const database = {
+    objectStoreNames: { contains: (name) => name === "profiles" },
+    createObjectStore() {},
+    close() {},
+    transaction(_storeName, mode) {
+      const transaction = {
+        objectStore() {
+          const makeRequest = (action) => {
+            const request = {};
+            queueMicrotask(() => {
+              try {
+                request.result = action();
+                request.onsuccess?.();
+                queueMicrotask(() => transaction.oncomplete?.());
+              } catch (error) {
+                request.error = error;
+                request.onerror?.();
+                transaction.error = error;
+                transaction.onerror?.();
+              }
+            });
+            return request;
+          };
+          return {
+            put(value) {
+              assert.equal(mode, "readwrite");
+              return makeRequest(() => { records.set(value.id, structuredClone(value)); return value.id; });
+            },
+            get(key) { return makeRequest(() => records.has(key) ? structuredClone(records.get(key)) : undefined); },
+            delete(key) {
+              assert.equal(mode, "readwrite");
+              return makeRequest(() => { records.delete(key); return undefined; });
+            }
+          };
+        }
+      };
+      return transaction;
+    }
+  };
+  return {
+    open() {
+      const request = { result: database };
+      queueMicrotask(() => request.onsuccess?.());
+      return request;
+    },
+    records
+  };
+}
+
+test("saves and loads a profile through successful read/write transactions", async () => {
+  const indexedDBApi = createIndexedDBMock();
+  const profile = { businessName: "EAS Demo", businessType: "services" };
+  await saveProfile(profile, indexedDBApi);
+  assert.deepEqual(await loadProfile(indexedDBApi), { ...profile, id: "current" });
+});
+
+test("deletes the saved profile and returns undefined when it is absent", async () => {
+  const indexedDBApi = createIndexedDBMock();
+  await saveProfile({ businessName: "EAS Demo", businessType: "services" }, indexedDBApi);
+  await deleteProfile(indexedDBApi);
+  assert.equal(await loadProfile(indexedDBApi), undefined);
+});
