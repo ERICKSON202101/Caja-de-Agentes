@@ -30,6 +30,14 @@ Los niveles no deben confundirse con permisos implícitos del proveedor. Un work
 - Auditoría de actor, acción, recurso, resultado y timestamp.
 - Aprobaciones verificables antes de ejecutar cualquier operación protegida.
 
+## Controles específicos de Claude Code
+
+- Ejecutar en workspace aislado con herramientas explícitamente permitidas.
+- En modo no interactivo, configurar comportamiento de permisos que deniegue solicitudes no autorizadas; no usar modos de omisión global de permisos.
+- No confiar solo en el permission mode del modelo: los límites de archivos, red y procesos deben aplicarse también en el host.
+- No exponer el token del Bridge al prompt ni al proceso del modelo si puede mantenerse en el worker cliente.
+- No compartir configuración MCP con secretos en el repositorio.
+
 ## Aprobaciones
 
 Una tarea en `awaiting_approval` no debe poder ejecutar la acción protegida. La autorización debe ser comprobada en el punto de ejecución, no solo en la interfaz o en el estado de la tarea. Las decisiones registran aprobador, acción, alcance, fecha y motivo. Una aprobación debe ser específica y no reutilizable para acciones diferentes.
