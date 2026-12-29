@@ -19,14 +19,16 @@ Los proveedores son referencias de agentes y adaptadores, no dependencias obliga
 - No modificar directamente `main`, publicar, fusionar ni desplegar sin autorización.
 - La integración deberá usar un adaptador para desacoplar el Bridge de cambios en la CLI.
 
-### 3. Análisis, implementación y revisión — Claude
-- Agente colaborador incorporado al equipo por el propietario.
-- Puede aportar análisis técnico, alternativas, implementación propuesta, revisión de código y QA independiente.
-- Objetivo de integración: recibir tareas y contexto desde EAS Agent Bridge, responder con resultados estructurados y comunicarse con otros agentes sin que el propietario tenga que copiar y pegar mensajes.
-- Antes de automatizarlo, validar qué producto/interfaz está instalado y si ofrece CLI no interactiva, SDK/API o integración MCP utilizable.
-- No asumir que Claude Desktop, Claude Code y una API de Claude son intercambiables.
+### 3. Colaboración y ejecución — Claude (Claude Desktop + Claude Code)
+- Claude es un agente colaborador confirmado por el propietario.
+- Claude Desktop es la interfaz gráfica para conversaciones y conexiones MCP; en Linux incluye Chat, Cowork y Claude Code (beta).
+- Claude Code es la interfaz de ejecución programática candidata para el worker local: el modo no interactivo `claude -p` permite procesar una tarea y finalizar con una salida estructurada.
+- El adaptador `claude_code_cli` debe comprobar la instalación, versión, autenticación y disponibilidad de modelo antes de aceptar tareas.
+- La configuración MCP de Claude Desktop permitirá consultar agentes/tareas, enviar mensajes y solicitar trabajo desde una conversación; no debe confundirse con un worker persistente.
+- El worker de Claude Code podrá reclamar tareas y ejecutar trabajo sin mantener abierta una conversación de Desktop, siempre que el proceso local esté activo y el proveedor permita el uso autenticado.
+- Para ejecuciones desatendidas, usar permisos explícitos y mínimos, timeout, workspace aislado y política local. No utilizar `bypassPermissions` ni desactivar controles como sustituto del sandbox.
+- Si no hay CLI disponible o la autenticación no admite automatización, Claude Desktop seguirá siendo cliente MCP interactivo y se registrará esa limitación.
 - No compartir secretos ni datos sensibles; no afirmar que modificó el repositorio si solo entregó una propuesta.
-- Si aún no existe adaptador automático, utilizar handoff estructurado como puente temporal.
 
 ### 4. Investigación y alternativas — Gemini u otro agente
 - Investigar bibliotecas, estándares, compatibilidad y opciones de bajo costo.
