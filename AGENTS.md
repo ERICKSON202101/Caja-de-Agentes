@@ -4,8 +4,16 @@ Estas reglas aplican a ChatGPT, Claude, Gemini, Codex, Copilot y cualquier otro 
 
 ## Antes de empezar
 - Lee este archivo y revisa `docs/MASTER_PLAN.md`, `docs/DECISIONS.md`, `docs/ROADMAP.md` y `docs/AGENT_ROLES.md`.
+- Revisa también `docs/DAILY_AGENT_REPORTS.md` y cumple el reporte diario obligatorio.
 - Comprueba la rama actual, el estado del repositorio y las tareas abiertas.
 - Identifica claramente qué está confirmado, qué es una propuesta y qué está pendiente.
+
+## Reporte diario obligatorio
+- Cada agente participante debe identificarse con su nombre y entregar un reporte cada día calendario, incluso cuando no haya trabajado.
+- El reporte debe incluir fecha, hora exacta, desfase UTC y zona horaria `America/Santo_Domingo`.
+- Registra el reporte en `reports/daily/YYYY-MM-DD.md`, siguiendo la plantilla de `docs/DAILY_AGENT_REPORTS.md`.
+- Si no hubo actividad, indica `SIN ACTIVIDAD`; si no existe reporte, el estado es `NO REPORTADO`. No confundas ambos estados.
+- No inventes actividad, pruebas, marcas temporales ni resultados. Los agentes sin acceso de escritura deben enviar su reporte al coordinador para que lo registre.
 
 ## Cómo trabajar
 - Una tarea = un objetivo verificable.
